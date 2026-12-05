@@ -7,6 +7,13 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, '..', '..', 'bras
 src = open(SRC).read()
 i = src.index('<style>')
 body = src[i:]
+# On the site, three.js and the fonts come from michaelchapman.me itself rather than jsDelivr and Google
+# Fonts (the artifact source keeps the CDN links). three.module.min.js (three 0.160.0) sits beside the page;
+# the fonts are built by _tools/fonts/build.py.
+CDN_THREE = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js'
+assert body.count(CDN_THREE) == 1
+body = body.replace(CDN_THREE, './three.module.min.js')
+assert os.path.exists(os.path.join(OUT, 'three.module.min.js')), 'copy three 0.160.0 build/three.module.min.js beside the page'
 DESC = ('A steampunk harbour town to build. Tap the water to raise houses in brick, brass, copper, cast iron, glass and timber; '
         'engine houses power the clockwork, boats call at the quays, and airships moor at the tallest tower.')
 head = f'''<!DOCTYPE html>
@@ -31,7 +38,7 @@ head = f'''<!DOCTYPE html>
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A steampunk harbour town of brick and brass houses, a copper clock tower with a mooring mast, and an airship overhead">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Alegreya+Sans:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
 </head>
 <body>
 '''

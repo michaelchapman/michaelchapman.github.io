@@ -1,10 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
-<title>Timecat</title>
+<title>TimeCat</title>
+<meta name="theme-color" content="#2b1d16">
+<meta name="description" content="A pixel-art time-loop puzzle game. When time jumps back, your last life replays as an echo beside you: twenty rooms, nine lives each.">
+<link rel="canonical" href="https://michaelchapman.me/timecat/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Michael Chapman">
+<meta property="og:title" content="TimeCat">
+<meta property="og:description" content="A pixel-art time-loop puzzle game. When time jumps back, your last life replays as an echo beside you: twenty rooms, nine lives each.">
+<meta property="og:url" content="https://michaelchapman.me/timecat/">
+<meta property="og:image" content="https://michaelchapman.me/timecat/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The TimeCat box: a black pixel-art cat in front of a clock face, with the echoes of its past lives behind it">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 /* Layout: one screen. A pixel-art canvas fills the stage, menus are chunky panels laid over it, and a button bar sits under the board. */
 :root {
@@ -104,7 +119,7 @@ button[aria-pressed="false"] { color: var(--ink-dim); border-style: dashed; }
 <body>
 <div id="app" data-era="1">
   <div id="stage">
-    <canvas id="cv" tabindex="0" aria-label="Timecat game board"></canvas>
+    <canvas id="cv" tabindex="0" aria-label="TimeCat game board"></canvas>
 
     <section id="scr-title" class="scr pass" hidden>
       <div class="row">
