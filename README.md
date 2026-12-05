@@ -28,6 +28,8 @@ Other files:
 - `assets/fonts/` — the web fonts every page uses, served from the site rather than Google Fonts
   (Shoal embeds its own). Built by `_tools/fonts/build.py` from the @fontsource packages; to add a family
   or weight, add it to `FACES` there, then `cd _tools/fonts && npm install && python3 build.py`
+- `_tools/offline/build.py` — writes `shoal/sw.js` and `brasshaven/sw.js`, the service workers that let those
+  two games play offline after one visit. Rerun it if a game gains a file to load: `python3 _tools/offline/build.py`
 - `_tools/previews/render.cjs` — renders `preview.jpg` and `apple-touch-icon.png` for the home page, TimeCat,
   Top Banana and The King's Line (their `icon.svg` files are hand-drawn). Rerun it after changing a box cover
   on the shelf: `node _tools/previews/render.cjs`
