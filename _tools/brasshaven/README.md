@@ -17,6 +17,8 @@ python3 _tools/brasshaven/build/site.py
 
 This writes `brasshaven/index.html`, `icon.svg` and `manifest.webmanifest` at the top of the repo. Pass a folder to write somewhere else.
 
+The live page loads three.js from `brasshaven/three.module.min.js` (three 0.160.0, committed beside it) and its fonts from `/assets/fonts/fonts.css`; the build swaps these in for the jsDelivr and Google Fonts links that the artifact source keeps. A folder passed to the build needs its own copy of `three.module.min.js`.
+
 ## Run the tests
 
 They run the game in headless Chromium through Playwright, with three.js served from a local copy.

@@ -62,7 +62,7 @@ python3 _tools/drone-season/build/build.py   # the artifact fragment
 python3 _tools/drone-season/build/site.py    # drone-season/index.html, icon.svg, manifest.webmanifest
 ```
 
-`site.py --images` also renders `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` and the 1200×630 `preview.jpg` link image with Playwright's Chromium. Only redo those when the icon or the title screen changes. If Google Fonts can't be reached where you run it, install the same faces from npm and point `DS_FONTSOURCE` at them so the preview uses the right type:
+`site.py --images` also renders `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` and the 1200×630 `preview.jpg` link image with Playwright's Chromium. Only redo those when the icon or the title screen changes. The live page loads its fonts from the site's own `/assets/fonts/fonts.css` (built by `_tools/fonts/build.py`; the artifact still uses Google Fonts), which a `file://` render can't reach, so install the same faces from npm and point `DS_FONTSOURCE` at them so the preview uses the right type (or use `_tools/fonts/node_modules/@fontsource` after an `npm install` there):
 
 ```bash
 npm install @fontsource/chakra-petch @fontsource/atkinson-hyperlegible @fontsource/ibm-plex-mono

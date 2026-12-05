@@ -24,8 +24,7 @@ URL = 'https://michaelchapman.me/drone-season/'
 BG = '#06090c'
 DESC = ('A real-time strategy game of drone war. Two machine hives fight over a valley where whatever is seen '
         'is killed: scout, hide under canopy, strike with cheap swarms, and hold the Crown bloom.')
-FONTS = ('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700'
-         '&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap')
+FONTS = '/assets/fonts/fonts.css'   # self-hosted, built by _tools/fonts/build.py (the artifact uses Google Fonts)
 
 src = fragment()
 body = src[src.index('<style>'):]          # the shell's own <title>, viewport hint and font links move into <head>
@@ -53,8 +52,6 @@ head = f'''<!DOCTYPE html>
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Drone Season title over a dark contour map of a valley, with amber and cobalt hives and glowing blooms">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONTS}">
 <style>
 /* Standalone page: keep the game clear of the notch and home bar (the artifact viewer did this for us). */

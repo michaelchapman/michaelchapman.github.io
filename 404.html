@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15101c">
+<meta name="robots" content="noindex">
+<title>Not found · Michael Chapman</title>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+/* Layout: the home page's wall and shelf with an empty gap where a box should be, and one way back. */
+:root { --wall: #15101c; --wall2: #231a2e; --ink: #f3ece0; --muted: #b5a9bd; --shelf: #6b4423; --shelf-hi: #9a6a3c; --focus: #f5b942; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 24px; box-sizing: border-box;
+  background: radial-gradient(ellipse at 50% 0%, var(--wall2), var(--wall) 70%); color: var(--ink);
+  font-family: Archivo, system-ui, sans-serif;
+}
+main { max-width: 30rem; }
+.gap { width: 150px; height: 200px; margin: 0 auto; border: 3px dashed rgba(243, 236, 224, .25); border-bottom: none; border-radius: 6px 6px 0 0; }
+.shelf { width: min(360px, 90vw); height: 14px; margin: 0 auto 32px; background: linear-gradient(var(--shelf-hi), var(--shelf)); border-radius: 2px; box-shadow: 0 10px 18px rgba(0, 0, 0, .5); }
+h1 { font-size: 1.75rem; font-weight: 800; margin: 0 0 .5rem; }
+p { color: var(--muted); font-size: 1.05rem; line-height: 1.5; margin: 0 0 1.5rem; }
+a { display: inline-block; padding: .7rem 1.4rem; border-radius: 999px; background: var(--ink); color: var(--wall); font-weight: 700; text-decoration: none; }
+a:hover { background: #fff; }
+a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="gap" aria-hidden="true"></div>
+  <div class="shelf" aria-hidden="true"></div>
+  <h1>Nothing on this shelf</h1>
+  <p>There's no page at this address. It may have moved, or the link may have a typo.</p>
+  <a href="/">Back to the shelf</a>
+</main>
+</body>
+</html>
