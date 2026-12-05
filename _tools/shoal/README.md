@@ -13,7 +13,7 @@ that no remaining word uses becomes a tropical fish. Pop the fish, clear them al
 - `build/words.mjs`, `freq.py`, `cand.py`, `stems.py`, `gen.mjs` — the word list, stem table and board generator
 - `build/audit.mjs`, `review.py`, `sim.mjs`, `measure.mjs` — checks on every board, the stem pairs, fish clear rates, and a comparison with wider word lists
 - `build/merge.mjs` — joins generator runs into `puzzles.json`
-- `build/play*.cjs`, `shelf.cjs` — playthrough tests of `shoal/index.html` (`play2` and `play5` cover the Frenzy, `play6` the word rules and saved streaks), and a look at the home page shelf. Set `OUT` to a folder for screenshots
+- `build/play*.cjs`, `shelf.cjs` — playthrough tests of `shoal/index.html` (`play2` and `play5` cover the Frenzy, `play6` the word rules and saved streaks, `play7` when the Frenzy says "New best"), and a look at the home page shelf. Set `OUT` to a folder for screenshots
 
 ## Change the game
 

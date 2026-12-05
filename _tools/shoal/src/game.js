@@ -850,6 +850,14 @@ const Frenzy = (() => {
   const pg = { S:0, cell:0, ox:0, oy:0, img:null };          // the pop board's place on screen
   const ULTRA = cssv('--ultra');
   const mode = () => saved.fzm === 'swim' ? 'swim' : 'pop';
+  // All-time best for each Frenzy style, across every board. The per-board bests feed the score and
+  // share text; this one decides "New best". Older saves start from the best board on record.
+  function record(key, perBoard, total) {
+    if (saved[key] == null) saved[key] = Math.max(0, ...Object.values(saved.p).map(b => b[perBoard] || 0));
+    const prev = saved[key];
+    if (total > prev) saved[key] = total;
+    return prev > 0 && total > prev;   // a first ever Frenzy has no record to beat
+  }
   function size() {
     const dpr = Math.min(window.devicePixelRatio||1,2.5);
     W = Math.round(cv.clientWidth*dpr); H = Math.round(cv.clientHeight*dpr); U = Math.min(W,H);
@@ -956,9 +964,9 @@ const Frenzy = (() => {
     if (F.left <= 0) finishPop();
   }
   function finishPop() {
-    const prev = G.popFrenzyBest||0, total = F.score;
-    G.popFrenzyBest = Math.max(prev,total); save();
-    card(total > prev ? 'New best Frenzy' : 'Frenzy over', `You popped ${F.fish} fish in ${F.taps} ${F.taps === 1 ? 'pop' : 'pops'}. Your biggest group was ${F.big}. You scored ${total}.`, 'Pop again');
+    const total = F.score, best = record('fmb', 'fm', total);
+    G.popFrenzyBest = Math.max(G.popFrenzyBest||0,total); save();
+    card(best ? 'New best Frenzy' : 'Frenzy over', `You popped ${F.fish} fish in ${F.taps} ${F.taps === 1 ? 'pop' : 'pops'}. Your biggest group was ${F.big}. You scored ${total}.`, 'Pop again');
     Sound.fanfare(); F.dying = []; F.bits = []; F.pops = []; idle = F; F = null; renderSide();
   }
   function drawPop(S, now) {
@@ -1088,10 +1096,10 @@ const Frenzy = (() => {
   function finish() {
     F.over = true;
     const home = F.fish.length, bonus = home*10, total = F.score+bonus;
-    const prev = G.frenzyBest||0;
-    G.frenzyBest = Math.max(prev,total); save();
+    const best = record('fzb', 'fz', total);
+    G.frenzyBest = Math.max(G.frenzyBest||0,total); save();
     const first = home === 16 ? 'Every fish made it home' : home === 0 ? 'The barracuda got the whole shoal' : `${home} of 16 fish made it home`;
-    card(total > prev ? 'New best Frenzy' : 'Frenzy over', `${first}. ${F.eaten} bites and ${F.li} of ${G.pz.star.length} star letters. You scored ${total}${home ? `, including ${bonus} for the fish still swimming` : ''}.`, 'Swim again');
+    card(best ? 'New best Frenzy' : 'Frenzy over', `${first}. ${F.eaten} bites and ${F.li} of ${G.pz.star.length} star letters. You scored ${total}${home ? `, including ${bonus} for the fish still swimming` : ''}.`, 'Swim again');
     Sound.fanfare(); F = null; renderSide();
   }
   function draw(now) {
