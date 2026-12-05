@@ -15,6 +15,12 @@ that no remaining word uses becomes a tropical fish. Pop the fish, clear them al
 - `build/merge.mjs` — joins generator runs into `puzzles.json`
 - `build/play*.cjs`, `shelf.cjs` — playthrough tests of `shoal/index.html` (`play2` and `play5` cover the Frenzy, `play6` the word rules and saved streaks, `play7` when the Frenzy says "New best"), and a look at the home page shelf. Set `OUT` to a folder for screenshots
 
+## Offline play and accessibility
+
+The page registers `sw.js` (written by `_tools/offline/build.py`), so it plays offline after one visit. It can be played
+without a mouse: type words in the word phase, then use the arrow keys and Enter or Space to pop fish. `#board-desc`
+spells out the board's letters and paths, or its fish, for screen readers, and `#sr-live` reads out the fish under the cursor.
+
 ## Change the game
 
 From `build/`, after `npm install` in this folder:

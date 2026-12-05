@@ -52,6 +52,8 @@ fs.writeFileSync(out, `<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image">
 ${head}
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<!-- Offline play: sw.js is written by _tools/offline/build.py -->
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </head>
 <body>
 ${inner}

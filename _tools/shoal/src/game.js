@@ -246,8 +246,13 @@ function pathFor(word) {
 }
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  if (!$('help').hidden) { if (e.key === 'Escape') closeHelp(); return; }
+  if (!$('help').hidden) {
+    if (e.key === 'Escape') closeHelp();
+    else if (e.key === 'Tab') { e.preventDefault(); $('help-close').focus(); }   // the dialog's only control keeps focus
+    return;
+  }
   if (!$('frenzy').hidden) { Frenzy.key(e, true); return; }
+  if (G.phase === 'fish') { fishKey(e); return; }
   if (G.phase !== 'words') return;
   if (e.key === 'Enter') { if (document.activeElement && document.activeElement.tagName === 'BUTTON') return; e.preventDefault(); trySubmit(); return; }
   if (e.key === 'Escape') { G.path = []; G.typed = ''; renderReadout(); renderActions(); return; }
@@ -353,6 +358,48 @@ function tapFish(x,y) {
   }, g.length*70 + 180));
   say('+' + gain, 'good');
 }
+/* ---------- keyboard and screen readers ---------- */
+// In the fish phase the arrow keys move a cursor over the board and Enter or Space pops its group.
+// #board-desc spells out the board for screen readers; #sr-live announces where the cursor is.
+const COLOUR = ['red', 'yellow', 'purple', 'green'];
+const fishName = f => !f ? 'empty' : f.kind < 0 ? 'a rock' : `a ${COLOUR[f.kind]} ${FISH[f.kind].name}`;
+function srSay(text) { const el = $('sr-live'); el.textContent = ''; requestAnimationFrame(() => { el.textContent = text; }); }
+function fishKey(e) {
+  if (document.activeElement !== B.cv) return;
+  const moves = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] };
+  if (!G.kc) G.kc = { c:0, row:3 };
+  if (moves[e.key]) {
+    e.preventDefault();
+    G.kc.c = clamp(G.kc.c + moves[e.key][0], 0, 3); G.kc.row = clamp(G.kc.row + moves[e.key][1], 0, 3);
+    const h = 3 - G.kc.row, f = fishCell(G.kc.c, h), g = f ? groupAt(G.kc.c, h) : [];
+    G.hover = g.length >= 2 ? new Set(g) : null;
+    srSay(`Row ${G.kc.row+1}, column ${G.kc.c+1}: ${fishName(f)}` + (g.length >= 2 ? `, ${g.length} in its group` : f && f.kind >= 0 ? ', no neighbour of the same colour' : ''));
+  } else if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault(); Sound.wake();
+    tapFish((G.kc.c+.5)*B.cell, (G.kc.row+.5)*B.cell);
+  }
+}
+const DIRS = { '-1,-1':'up left', '-1,0':'up', '-1,1':'up right', '0,-1':'left', '0,1':'right', '1,-1':'down left', '1,0':'down', '1,1':'down right' };
+function describeBoard() {
+  const out = [];
+  if (G.phase === 'words') {
+    for (let t=0;t<16;t++) {
+      if (!tileLive(t)) continue;
+      const links = NB[t].filter(n => tileLive(n) && edgeLive(t,n))
+        .map(n => `${G.pz.letters[n].toUpperCase()} ${DIRS[[(n>>2)-(t>>2), (n%4)-(t%4)].join()]}`);
+      out.push(`Row ${(t>>2)+1}, column ${t%4+1}: ${G.pz.letters[t].toUpperCase()}, joined to ${links.join(', ')}.`);
+    }
+    B.cv.setAttribute('aria-label', 'Four by four letter board. Type a word and press Enter, or trace letters along the paths.');
+  } else {
+    for (let row=0;row<4;row++) {
+      const cells = [0,1,2,3].map(c => fishName(fishCell(c, 3-row)).replace(/^an? /, ''));
+      out.push(`Row ${row+1}: ${cells.join(', ')}.`);
+    }
+    B.cv.setAttribute('aria-label', 'Fish board. Use the arrow keys to choose a fish, and Enter or Space to pop it with the touching fish of the same colour.');
+  }
+  $('board-desc').textContent = out.join(' ');
+}
+
 function hasMove() { for (let c=0;c<G.grid.length;c++) for (let h=0;h<G.grid[c].length;h++) if (groupAt(c,h).length >= 2) return true; return false; }
 function checkEnd() {
   if (hasMove()) return;
@@ -636,6 +683,10 @@ function draw(now, dt) {
     drawFish(c,f.kind,x,y,size*sc*(f.kind===3?1.02:f.kind===2?.95:1),f.flip,wag,ang);
   }
   c.globalAlpha = 1;
+  if (G.phase === 'fish' && G.kc && document.activeElement === B.cv) {
+    c.strokeStyle = C.sun; c.lineWidth = Math.max(3, cell*.05);
+    c.beginPath(); c.roundRect(G.kc.c*cell+cell*.06, G.kc.row*cell+cell*.06, cell*.88, cell*.88, cell*.18); c.stroke();
+  }
 
   // particles
   for (let i=fx.length-1;i>=0;i--) {
@@ -755,7 +806,7 @@ function renderHeader() {
   const part = o => new Intl.DateTimeFormat('en-GB',{ timeZone:'Europe/London', ...o }).format(new Date());
   $('dateline').innerHTML = G.idx === today ? `<b>No. ${dayN}</b><span class="wd">${part({ weekday:'long' })} </span>${part({ day:'numeric', month:'long' })}` : `<b>Extra board</b>Board E${G.idx+1}`;
 }
-function renderAll() { renderHeader(); renderReadout(); renderActions(); renderSide(); clockShown = ''; }
+function renderAll() { renderHeader(); renderReadout(); renderActions(); renderSide(); describeBoard(); clockShown = ''; }
 
 function shareText() {
   const pz = G.pz, rows = [];
@@ -795,8 +846,9 @@ function pickExtra() {
   do { i = Math.floor(Math.random()*n); tries++; } while ((saved.p[i] || i === today || Math.abs(i-today) < 30) && tries < 400);
   return i;
 }
-const openHelp = () => { $('help').hidden = false; $('help-close').focus(); };
-const closeHelp = () => { $('help').hidden = true; saved.seen = 1; persist(); };
+let helpFrom = null;
+const openHelp = () => { helpFrom = document.activeElement; $('help').hidden = false; $('help-close').focus(); };
+const closeHelp = () => { $('help').hidden = true; saved.seen = 1; persist(); (helpFrom && helpFrom !== document.body ? helpFrom : B.cv).focus(); helpFrom = null; };
 $('btn-help').onclick = openHelp;
 $('help-close').onclick = closeHelp;
 $('help').addEventListener('click', e => { if (e.target === $('help')) closeHelp(); });

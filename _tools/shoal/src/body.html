@@ -11,7 +11,9 @@
   <main class="play">
     <section class="stage" aria-label="Game board">
       <div class="readout" id="readout" aria-live="polite"></div>
-      <canvas id="board" tabindex="0" aria-label="Four by four letter board. Type a word and press Enter, or trace letters along the paths."></canvas>
+      <canvas id="board" tabindex="0" aria-label="Four by four letter board. Type a word and press Enter, or trace letters along the paths." aria-describedby="board-desc"></canvas>
+      <p id="board-desc" class="sr"></p>
+      <p id="sr-live" class="sr" aria-live="polite"></p>
       <div class="actions" id="actions"></div>
     </section>
     <aside class="side" id="side"></aside>
