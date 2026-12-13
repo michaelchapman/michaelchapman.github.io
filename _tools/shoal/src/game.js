@@ -119,7 +119,8 @@ function applyWords(words, quiet) {
   G.found.push(...words);
   const now = liveSets(new Set(G.found));
   const t0 = performance.now();
-  was.edges.forEach(e => { if (!now.edges.has(e)) { if (quiet) delete G.width[e]; else G.dying[e] = t0; } });
+  let washed = 0;
+  was.edges.forEach(e => { if (!now.edges.has(e)) { if (quiet) delete G.width[e]; else { G.dying[e] = t0; washed++; } } });
   let n = 0;
   [...was.tiles].sort((a,b) => a-b).forEach(t => {
     if (now.tiles.has(t)) return;
@@ -135,6 +136,24 @@ function applyWords(words, quiet) {
       splash(t); Sound.splash();
     }, delay + 120));
   });
+  if (!quiet) G.tip = n ? 'sink' : washed ? 'wash' : null;
+}
+
+/* ---------- rules taught as they happen ---------- */
+// The help sheet keeps only the basics; each other rule is explained once, the first time it happens.
+const TIPS = {
+  stem: 'Finding a word also finds the shorter words inside it that share its stem.',
+  wash: 'A path washed away: none of the words you still need runs along it.',
+  sink: 'Every word through that letter is found, so it sank and a fish took its place.',
+  fish: 'Now pop the shoal: tap two or more touching fish of the same colour. Diagonals count.',
+};
+function teach(key, after = 0) {
+  saved.tips = saved.tips || {};
+  if (saved.tips[key] || !TIPS[key]) return false;
+  saved.tips[key] = 1; persist();
+  const show = () => { say(TIPS[key], 'tip', 5200); srSay(TIPS[key]); };
+  if (after) pending.push(setTimeout(show, after)); else show();
+  return true;
 }
 const joinWords = list => { const up = list.map(w => w.toUpperCase()); return up.length < 2 ? up[0] : up.slice(0,-1).join(', ') + ' and ' + up[up.length-1]; };
 function trySubmit() {
@@ -157,6 +176,9 @@ function trySubmit() {
   Sound.word(word.length);
   const praise = gotStar ? 'The star word!' : ({4:'Nice',5:'Good one',6:'Lovely'}[word.length] || 'Superb');
   say(extras.length ? `${praise}, plus ${joinWords(extras)}` : praise, 'good', extras.length ? 2600 : 1500);
+  const done = G.found.length === G.pz.words.length, wait = extras.length ? 2700 : 1600;
+  if (!done && !(extras.length && teach('stem', wait)) && G.tip) teach(G.tip, wait);
+  G.tip = null;
   save(); renderAll();
   if (G.found.length === G.pz.words.length) { freezeClock(); pending.push(setTimeout(() => enterFish(false), G.spawnEnd + 900)); }
 }
@@ -288,6 +310,7 @@ function enterFish(quiet) {
     G.fish.forEach((f,i) => f.bounce = t0 + i*45);
     Sound.fanfare();
     recordFinish();
+    teach('fish', 1200);
   }
   save(); renderAll();
 }

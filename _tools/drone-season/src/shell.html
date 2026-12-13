@@ -130,24 +130,10 @@
 
   <section class="overlay" id="ov-title" aria-labelledby="ttl">
     <div class="title-panel">
-      <div class="kicker">Skirmish <span class="dot">&#9670;</span> <span id="kick-mode">short game, 12 minutes</span> <span class="dot">&#9670;</span> milestone 5</div>
+      <div class="kicker">Skirmish <span class="dot">&#9670;</span> <span id="kick-mode">short game, 12 minutes</span></div>
       <h1 class="wordmark" id="ttl"><span>Drone</span><span>Season</span></h1>
       <div class="scale" aria-hidden="true"></div>
       <p class="lede">Two machine hives, one valley. Whatever is seen is killed, so the fight is over who sees first.</p>
-      <ul class="rules">
-        <li><svg style="color:var(--amber)"><use href="#g-glint"/></svg><span><b>Scout</b>Glints see far and quietly. Perch one on a ridge to see further. Canopy hides what sits under it.</span></li>
-        <li><svg style="color:var(--amber)"><use href="#g-raider"/></svg><span><b>Strike</b>Stings are cheap and spent on impact. Raiders bomb what they find, then fly home to rearm.</span></li>
-        <li><svg style="color:var(--amber)"><use href="#g-warden"/></svg><span><b>Protect</b>Wardens patrol and net drones. Decoys look like Raiders to the rival and draw its fire.</span></li>
-        <li><svg style="color:var(--amber)"><use href="#g-relay"/></svg><span><b>Link</b>Orders reach drones near your Heart, Nests and Relays. Beyond that they carry on with what they were told. Harriers jam: drones near one fly blind.</span></li>
-        <li><svg style="color:var(--bloom)"><use href="#g-crown"/></svg><span><b>Hold</b>In Last Light, the Crown bloom at the centre scores for whichever hive has more drones on it.</span></li>
-      </ul>
-      <p class="win">Win at frost on <b>Crown score</b>, or end it early by <b>destroying the Cobalt Heart</b>.</p>
-      <div class="setup">
-        <div class="field-l"><span>Rival hive</span><div class="seg" id="seg-diff" role="group" aria-label="Rival difficulty"><button data-d="easy">Easy</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div></div>
-        <div class="field-l"><span>Rival style</span><div class="seg" id="seg-style" role="group" aria-label="Rival style"><button data-s="any">Any</button><button data-s="reaper">Reaper</button><button data-s="bulwark">Bulwark</button><button data-s="listener">Listener</button><button data-s="mimic">Mimic</button></div></div>
-        <div class="field-l"><span>Round</span><div class="seg" id="seg-round" role="group" aria-label="Round length"><button data-r="short">12 min</button><button data-r="duel">Duel 6</button></div></div>
-        <div class="field-l"><span>Map</span><div class="mapno"><b id="mapno">0000</b><button class="chip" id="btn-newmap">New map</button></div></div>
-      </div>
       <div class="go-row">
         <button class="go" id="btn-go">Launch round</button>
         <button class="btn train" id="btn-camp">Campaign</button>
@@ -164,6 +150,23 @@
         </div>
         <div class="btn-row"><button class="btn" id="btn-lobby-alt" hidden>Play against the computer</button><button class="btn" id="btn-lobby-cancel">Cancel</button></div>
       </div>
+      <div class="setup">
+        <div class="field-l"><span>Rival hive</span><div class="seg" id="seg-diff" role="group" aria-label="Rival difficulty"><button data-d="easy">Easy</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div></div>
+        <div class="field-l"><span>Rival style</span><div class="seg" id="seg-style" role="group" aria-label="Rival style"><button data-s="any">Any</button><button data-s="reaper">Reaper</button><button data-s="bulwark">Bulwark</button><button data-s="listener">Listener</button><button data-s="mimic">Mimic</button></div></div>
+        <div class="field-l"><span>Round</span><div class="seg" id="seg-round" role="group" aria-label="Round length"><button data-r="short">12 min</button><button data-r="duel">Duel 6</button></div></div>
+        <div class="field-l"><span>Map</span><div class="mapno"><b id="mapno">0000</b><button class="chip" id="btn-newmap">New map</button></div></div>
+      </div>
+      <section class="how" aria-labelledby="how-h">
+        <h2 class="how-h" id="how-h">How to play</h2>
+        <ul class="rules">
+          <li><svg style="color:var(--amber)"><use href="#g-glint"/></svg><span><b>Scout</b>Glints see far and quietly. Perch one on a ridge to see further. Canopy hides what sits under it.</span></li>
+          <li><svg style="color:var(--amber)"><use href="#g-raider"/></svg><span><b>Strike</b>Stings are cheap and spent on impact. Raiders bomb what they find, then fly home to rearm.</span></li>
+          <li><svg style="color:var(--amber)"><use href="#g-warden"/></svg><span><b>Protect</b>Wardens patrol and net drones. Decoys look like Raiders to the rival and draw its fire.</span></li>
+          <li><svg style="color:var(--amber)"><use href="#g-relay"/></svg><span><b>Link</b>Orders reach drones near your Heart, Nests and Relays. Beyond that they carry on with what they were told. Harriers jam: drones near one fly blind.</span></li>
+          <li><svg style="color:var(--bloom)"><use href="#g-crown"/></svg><span><b>Hold</b>In Last Light, the Crown bloom at the centre scores for whichever hive has more drones on it.</span></li>
+        </ul>
+        <p class="win">Win at frost on <b>Crown score</b>, or end it early by <b>destroying the Cobalt Heart</b>.</p>
+      </section>
       <p class="keys">Keys: Q W E R T Y arm squads &middot; A again &middot; 1&ndash;9 build &middot; B auto build &middot; D dash &middot; X recall &middot; F forager &middot; G guard &middot; Esc cancel &middot; P pause &middot; hold on the map for quick orders &middot; scroll to zoom</p>
     </div>
   </section>

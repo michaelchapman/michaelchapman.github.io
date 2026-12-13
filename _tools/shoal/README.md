@@ -21,6 +21,9 @@ The page registers `sw.js` (written by `_tools/offline/build.py`), so it plays o
 without a mouse: type words in the word phase, then use the arrow keys and Enter or Space to pop fish. `#board-desc`
 spells out the board's letters and paths, or its fish, for screen readers, and `#sr-live` reads out the fish under the cursor.
 
+The help sheet keeps only the basics. The other rules (stems, paths washing away, letters sinking, popping fish) are
+explained once each, the first time they happen (`TIPS` and `teach()` in `game.js`, remembered in `saved.tips`).
+
 ## Change the game
 
 From `build/`, after `npm install` in this folder:

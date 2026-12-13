@@ -57,20 +57,25 @@ body {
   display: flex; flex-direction: column; gap: 8px;
   pointer-events: none;
   text-shadow: 0 2px 0 rgba(0,0,0,.35);
+  z-index: 2;
 }
-.hud-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hud-row { display: flex; align-items: center; gap: 12px; }
+.hud-row .side { margin-left: auto; }
 .height { font-family: var(--display); font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
 .height small { font-size: 18px; margin-left: 2px; }
 .side { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
 .side span b { font-family: var(--display); font-weight: 400; font-size: 18px; color: var(--banana); }
-#sound {
-  pointer-events: auto;
-  font: 800 12px var(--body); letter-spacing: .04em; text-transform: uppercase;
+/* Corner controls: sound, then pause. 44px round buttons, the same place as in the other games. */
+.ctl { display: flex; gap: 8px; }
+.ico {
+  pointer-events: auto; width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
   color: var(--cream); background: rgba(0,0,0,.35);
-  border: 1.5px solid rgba(255,244,214,.5); border-radius: 999px;
-  padding: 6px 10px; cursor: pointer;
+  border: 1.5px solid rgba(255,244,214,.5); border-radius: 50%; cursor: pointer;
 }
-#sound:focus-visible, .btn:focus-visible { outline: 3px solid var(--banana); outline-offset: 2px; }
+.ico svg { width: 22px; height: 22px; fill: currentColor; }
+.ico .off, .ico[aria-pressed="false"] .on { display: none; }
+.ico[aria-pressed="false"] .off { display: block; }
+.ico:focus-visible, .btn:focus-visible { outline: 3px solid var(--banana); outline-offset: 2px; }
 .meter-wrap { display: flex; align-items: center; gap: 10px; max-width: 460px; }
 .meter-label { font-weight: 800; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; min-width: 64px; }
 .meter {
@@ -93,7 +98,7 @@ body {
 }
 #toast.show { opacity: 1; }
 
-#overlay {
+#overlay, .ov {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   padding: 16px; background: rgba(13,51,39,.55);
 }
@@ -135,7 +140,10 @@ body {
       <div class="side">
         <span>Bananas <b id="count">0</b></span>
         <span>Best <b id="best">0</b></span>
-        <button id="sound" type="button">Sound on</button>
+      </div>
+      <div class="ctl">
+        <button class="ico" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2zM18.3 5.7a9 9 0 0 1 0 12.6l-1.4-1.4a7 7 0 0 0 0-9.8z"/><path class="off" d="M15 9.4l1.4-1.4 2.1 2.1 2.1-2.1 1.4 1.4-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z"/></svg></button>
+        <button class="ico" id="pause" type="button" aria-label="Pause" title="Pause (P)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
       </div>
     </div>
     <div class="meter-wrap" id="meterWrap">
@@ -153,6 +161,15 @@ body {
       <p id="ovText">After years of passing the hat for an organ grinder, one small monkey has quit. He kept the waistcoat, kept the fez, and is going home: up the tallest tree in the jungle. It is a long climb on an empty stomach.</p>
       <p class="how">Tap left or right to switch sides.<br>Grab bananas. Dodge everything else.</p>
       <button class="btn" id="startBtn" type="button">Start climbing</button>
+    </div>
+  </div>
+
+  <div id="pauseOv" class="ov" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <h1 id="pauseTitle">Paused</h1>
+      <p class="big" id="pauseBig"></p>
+      <p class="how">Tap left or right to switch sides.<br>Grab bananas. Dodge everything else.</p>
+      <button class="btn" id="resumeBtn" type="button">Carry on</button>
     </div>
   </div>
 </div>
@@ -276,10 +293,35 @@ function sfx(kind) {
     beep(1500, 0.85, 'sine', 0.025, -950);
   }
 }
-$('sound').addEventListener('click', () => {
-  soundOn = !soundOn;
-  $('sound').textContent = soundOn ? 'Sound on' : 'Sound off';
-});
+try { soundOn = localStorage.getItem('topbanana.sound') !== 'off'; } catch (e) {}
+function setSound(on) {
+  soundOn = on;
+  $('sound').setAttribute('aria-pressed', String(on));
+  try { localStorage.setItem('topbanana.sound', on ? 'on' : 'off'); } catch (e) {}
+}
+setSound(soundOn);
+$('sound').addEventListener('click', () => setSound(!soundOn));
+
+/* ---------- pause ---------- */
+// Pauses on demand, and by itself when the page is hidden or loses focus, so play never resumes mid-climb unseen.
+let paused = false;
+function pause() {
+  if (state !== 'play' || paused) return;
+  paused = true;
+  $('pauseBig').textContent = row + ' m · ' + bananas + (bananas === 1 ? ' banana' : ' bananas');
+  $('pauseOv').hidden = false; $('pause').hidden = true;
+  $('resumeBtn').focus();
+}
+function resume() {
+  if (!paused) return;
+  paused = false; $('pauseOv').hidden = true; $('pause').hidden = state !== 'play';
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+}
+$('pause').addEventListener('click', pause);
+$('resumeBtn').addEventListener('click', resume);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+addEventListener('blur', pause);
+addEventListener('pagehide', pause);
 
 /* ---------- actions ---------- */
 function pop(text, good) {
@@ -320,13 +362,13 @@ function arrive() {
 }
 
 function start() {
-  reset(); state = 'play'; startT = time;
-  $('overlay').hidden = true;
+  reset(); state = 'play'; startT = time; paused = false;
+  $('overlay').hidden = true; $('pauseOv').hidden = true; $('pause').hidden = false;
   $('toast').classList.remove('show');
   beep(440, 0.1, 'triangle', 0.04, 220);
 }
 function gameOver() {
-  state = 'over';
+  state = 'over'; $('pause').hidden = true;
   const newBest = row > best;
   if (newBest) { best = row; try { localStorage.setItem('topbanana.best', best); } catch (e) {} $('best').textContent = best; }
   $('ovTitle').textContent = newBest ? 'New best climb' : 'Fainted from hunger';
@@ -341,18 +383,23 @@ function gameOver() {
 $('startBtn').addEventListener('click', start);
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
+  if (paused) return;
   const r = cv.getBoundingClientRect();
   move(e.clientX - r.left < r.width / 2 ? -1 : 1);
 });
 addEventListener('keydown', e => {
   const k = e.key;
+  if (k === 'p' || k === 'P' || k === 'Escape') { if (paused) resume(); else pause(); return; }
+  if (k === 'm' || k === 'M') { setSound(!soundOn); return; }
+  if (paused) { if (k === 'Enter' || k === ' ') { e.preventDefault(); resume(); } return; }
   if (k === 'ArrowLeft' || k === 'a' || k === 'A') { e.preventDefault(); if (!e.repeat) move(-1); }
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') { e.preventDefault(); if (!e.repeat) move(1); }
-  else if ((k === 'Enter' || k === ' ') && state !== 'play' && state !== 'faint' && document.activeElement !== $('startBtn') && document.activeElement !== $('sound')) { e.preventDefault(); start(); }
+  else if ((k === 'Enter' || k === ' ') && state !== 'play' && state !== 'faint' && document.activeElement !== $('startBtn') && !document.activeElement.classList.contains('ico')) { e.preventDefault(); start(); }
 });
 
 /* ---------- update ---------- */
 function update(dt) {
+  if (paused) return;
   time += dt;
   sx += (side - sx) * Math.min(1, dt * 25);
   if (state === 'play' && stun <= 0) {

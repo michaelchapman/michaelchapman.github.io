@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dateline{margin:0;color:var(--mist);font-size:.875rem;line-height:1.2;min-width:0}
 .dateline b{display:block;color:var(--foam);font-weight:700}
 .tools{margin-left:auto;display:flex;gap:8px;flex:none}
-.round{width:40px;height:40px;border-radius:50%;border:0;background:var(--deep);color:var(--foam);display:grid;place-items:center;font-weight:700;font-size:1.05rem;padding:0}
+.round{width:44px;height:44px;border-radius:50%;border:0;background:var(--deep);color:var(--foam);display:grid;place-items:center;font-weight:700;font-size:1.05rem;padding:0}
 .round svg{width:20px;height:20px;fill:currentColor}
 .round:hover{background:var(--sea-a)}
 
@@ -44,6 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .msg{font-size:1.05rem}
 .msg.good{color:var(--sun);font-family:var(--display);font-weight:400;font-size:1.6rem}
 .msg.bad{animation:nudge .28s linear}
+.msg.tip{font-size:.98rem;max-width:36ch;color:var(--foam)}
 @keyframes nudge{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 
 #board{display:block;width:100%;aspect-ratio:1;border-radius:6px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:5px 6px 0 var(--deep);cursor:pointer;background:var(--sea-a)}
