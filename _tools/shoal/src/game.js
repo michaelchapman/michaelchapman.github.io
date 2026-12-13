@@ -853,12 +853,31 @@ $('btn-help').onclick = openHelp;
 $('help-close').onclick = closeHelp;
 $('help').addEventListener('click', e => { if (e.target === $('help')) closeHelp(); });
 
-/* ---------- sound: everything is synthesised after the first tap ---------- */
+/* ---------- sound: everything is synthesised after the first tap ----------
+   iOS Safari is fussy about Web Audio. It only starts a context from a touchend, click or keydown
+   (not pointerdown or touchstart), it parks the context as "interrupted" after a call, Siri or a trip
+   to the home screen, and older versions stay silent until a sound actually plays inside a gesture.
+   So every gesture nudges the context back to running and plays a one-sample silent buffer. */
 const Sound = (() => {
-  let ac = null, on = saved.mute ? false : true;
+  let ac = null, primed = false, on = saved.mute ? false : true;
+  const A = window.AudioContext || window.webkitAudioContext;
+  const resume = () => { if (ac && ac.state !== 'running' && ac.state !== 'closed') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} } };
+  const prime = () => {   // a silent sample played inside the gesture is what finally unlocks older iOS
+    try { const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1,1,ac.sampleRate); s.connect(ac.destination); s.start(0); primed = true; } catch (e) {}
+  };
+  const wake = () => {
+    if (!A) return;
+    if (!ac || ac.state === 'closed') { try { ac = new A(); primed = false; } catch (e) { ac = null; return; } }
+    if (ac.state !== 'running' || !primed) { resume(); prime(); }
+  };
+  for (const type of ['touchend','pointerup','click','keydown']) document.addEventListener(type, wake, { capture:true, passive:true });
+  // coming back to the tab: try straight away, and the next tap finishes the job if iOS says no
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) resume(); });
+  window.addEventListener('pageshow', resume);
   const notes = [392,440,523.3,587.3,659.3,784,880,1046.5,1174.7];
   const tone = (f,d,type='sine',g=.12,when=0,to=0) => {
     if (!ac || !on) return;
+    if (ac.state !== 'running') resume();
     const t = ac.currentTime+when, o = ac.createOscillator(), a = ac.createGain();
     o.type = type; o.frequency.setValueAtTime(f,t); if (to) o.frequency.exponentialRampToValueAtTime(to,t+d);
     a.gain.setValueAtTime(0,t); a.gain.linearRampToValueAtTime(g,t+.008); a.gain.exponentialRampToValueAtTime(.0008,t+d);
@@ -866,6 +885,7 @@ const Sound = (() => {
   };
   const noise = (d,g,freq) => {
     if (!ac || !on) return;
+    if (ac.state !== 'running') resume();
     const n = Math.floor(ac.sampleRate*d), buf = ac.createBuffer(1,n,ac.sampleRate), data = buf.getChannelData(0);
     for (let i=0;i<n;i++) data[i] = (Math.random()*2-1)*(1-i/n);
     const s = ac.createBufferSource(), f = ac.createBiquadFilter(), a = ac.createGain();
@@ -873,7 +893,7 @@ const Sound = (() => {
     s.connect(f).connect(a).connect(ac.destination); s.start();
   };
   return {
-    wake() { if (ac) { if (ac.state === 'suspended') ac.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (A) try { ac = new A(); } catch (e) {} },
+    wake,
     step(i) { tone(notes[Math.min(i,8)],.1,'triangle',.1); },
     word(len) { [0,2,4,5,7].slice(0,Math.min(5,len-1)).forEach((n,i) => tone(notes[n]*1.0,.16,'triangle',.11,i*.07)); },
     nope() { tone(170,.14,'sine',.08,0,120); },
