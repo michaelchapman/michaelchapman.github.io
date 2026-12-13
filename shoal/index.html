@@ -54,7 +54,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dateline{margin:0;color:var(--mist);font-size:.875rem;line-height:1.2;min-width:0}
 .dateline b{display:block;color:var(--foam);font-weight:700}
 .tools{margin-left:auto;display:flex;gap:8px;flex:none}
-.round{width:40px;height:40px;border-radius:50%;border:0;background:var(--deep);color:var(--foam);display:grid;place-items:center;font-weight:700;font-size:1.05rem;padding:0}
+.round{width:44px;height:44px;border-radius:50%;border:0;background:var(--deep);color:var(--foam);display:grid;place-items:center;font-weight:700;font-size:1.05rem;padding:0}
 .round svg{width:20px;height:20px;fill:currentColor}
 .round:hover{background:var(--sea-a)}
 
@@ -67,6 +67,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .msg{font-size:1.05rem}
 .msg.good{color:var(--sun);font-family:var(--display);font-weight:400;font-size:1.6rem}
 .msg.bad{animation:nudge .28s linear}
+.msg.tip{font-size:.98rem;max-width:36ch;color:var(--foam)}
 @keyframes nudge{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 
 #board{display:block;width:100%;aspect-ratio:1;border-radius:6px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:5px 6px 0 var(--deep);cursor:pointer;background:var(--sea-a)}
@@ -180,13 +181,9 @@ button{font:inherit;color:inherit;cursor:pointer}
     <ol>
       <li>Spell words of four letters or more by dragging along the paths, or tap the letters in turn and tap the last one again. You can also type.</li>
       <li>Every English word you can spell along the paths counts, and each one can be spelled only one way. Proper names don’t count.</li>
-      <li>Finding a word also finds the shorter words inside it that share its stem, so BILLS finds BILL and UNBELIEVABLE finds BELIEVABLE.</li>
-      <li>Every path belongs to a word you still need. When no remaining word uses a path, it washes away.</li>
-      <li>When every word through a letter is found, the letter sinks and a tropical fish takes its place.</li>
-      <li>The star marks the longest word. Find every word as fast as you can. Wrong guesses cost nothing.</li>
-      <li>Then pop the shoal. Tap two or more touching fish of the same colour, diagonals included, and the rest drop down.</li>
-      <li>Clear every fish to unlock the Frenzy: 12 seconds to pop as many fish as you can while new ones drop in from the top.</li>
+      <li>Find every word as fast as you can. The star marks the longest one, and wrong guesses cost nothing.</li>
     </ol>
+    <p>The board changes as you go: paths wash away, letters turn into tropical fish, and clearing the fish unlocks the Frenzy. Each one is explained the first time it happens.</p>
     <p>The fish you get depend on how you solve the board. The Frenzy’s start screen lets you switch to the Swim Frenzy, where you lead your shoal to food.</p>
     <div class="row"><button class="btn" id="help-close">Back to the board</button></div>
   </div>
@@ -336,7 +333,8 @@ function applyWords(words, quiet) {
   G.found.push(...words);
   const now = liveSets(new Set(G.found));
   const t0 = performance.now();
-  was.edges.forEach(e => { if (!now.edges.has(e)) { if (quiet) delete G.width[e]; else G.dying[e] = t0; } });
+  let washed = 0;
+  was.edges.forEach(e => { if (!now.edges.has(e)) { if (quiet) delete G.width[e]; else { G.dying[e] = t0; washed++; } } });
   let n = 0;
   [...was.tiles].sort((a,b) => a-b).forEach(t => {
     if (now.tiles.has(t)) return;
@@ -352,6 +350,24 @@ function applyWords(words, quiet) {
       splash(t); Sound.splash();
     }, delay + 120));
   });
+  if (!quiet) G.tip = n ? 'sink' : washed ? 'wash' : null;
+}
+
+/* ---------- rules taught as they happen ---------- */
+// The help sheet keeps only the basics; each other rule is explained once, the first time it happens.
+const TIPS = {
+  stem: 'Finding a word also finds the shorter words inside it that share its stem.',
+  wash: 'A path washed away: none of the words you still need runs along it.',
+  sink: 'Every word through that letter is found, so it sank and a fish took its place.',
+  fish: 'Now pop the shoal: tap two or more touching fish of the same colour. Diagonals count.',
+};
+function teach(key, after = 0) {
+  saved.tips = saved.tips || {};
+  if (saved.tips[key] || !TIPS[key]) return false;
+  saved.tips[key] = 1; persist();
+  const show = () => { say(TIPS[key], 'tip', 5200); srSay(TIPS[key]); };
+  if (after) pending.push(setTimeout(show, after)); else show();
+  return true;
 }
 const joinWords = list => { const up = list.map(w => w.toUpperCase()); return up.length < 2 ? up[0] : up.slice(0,-1).join(', ') + ' and ' + up[up.length-1]; };
 function trySubmit() {
@@ -374,6 +390,9 @@ function trySubmit() {
   Sound.word(word.length);
   const praise = gotStar ? 'The star word!' : ({4:'Nice',5:'Good one',6:'Lovely'}[word.length] || 'Superb');
   say(extras.length ? `${praise}, plus ${joinWords(extras)}` : praise, 'good', extras.length ? 2600 : 1500);
+  const done = G.found.length === G.pz.words.length, wait = extras.length ? 2700 : 1600;
+  if (!done && !(extras.length && teach('stem', wait)) && G.tip) teach(G.tip, wait);
+  G.tip = null;
   save(); renderAll();
   if (G.found.length === G.pz.words.length) { freezeClock(); pending.push(setTimeout(() => enterFish(false), G.spawnEnd + 900)); }
 }
@@ -505,6 +524,7 @@ function enterFish(quiet) {
     G.fish.forEach((f,i) => f.bounce = t0 + i*45);
     Sound.fanfare();
     recordFinish();
+    teach('fish', 1200);
   }
   save(); renderAll();
 }

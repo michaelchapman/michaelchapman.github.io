@@ -32,6 +32,8 @@
   --focus: #ffd23f;
 }
 * { box-sizing: border-box; }
+/* heard by screen readers, not shown: the shelf speaks for itself */
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 html { background: var(--wall); }
 body {
   margin: 0;
@@ -204,6 +206,8 @@ body {
   </defs>
 </svg>
 
+<main>
+<h1 class="sr">Games</h1>
 <ul class="shelf">
 
 <!-- ================= TimeCat ================= -->
@@ -550,5 +554,6 @@ body {
 </a></li>
 
 </ul>
+</main>
 </body>
 </html>
