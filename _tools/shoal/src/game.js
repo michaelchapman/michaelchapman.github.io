@@ -965,9 +965,16 @@ const Frenzy = (() => {
     paintWater(pg.img.getContext('2d'),S,S,pg.cell,(G.idx||0)*131+7);
   }
   addEventListener('resize', () => { if (!$('frenzy').hidden) size(); });
-  function card(title, text, go) {
+  // The score card comes up mid-tap, so its buttons wait a moment before they take a tap (or Enter)
+  const HOLD = 1300; let holdT = 0;
+  function card(title, text, go, hold = 0) {
+    const k = $('fz-card'), bs = k.querySelectorAll('button');
     $('fz-title').textContent = title; $('fz-text').textContent = text; $('fz-go').textContent = go;
-    $('fz-card').hidden = false; $('fz-go').focus();
+    clearTimeout(holdT); k.hidden = false;
+    const ready = () => { k.classList.remove('hold'); bs.forEach(b => b.disabled = false); $('fz-go').focus(); };
+    if (!hold) return ready();
+    k.classList.add('hold'); bs.forEach(b => b.disabled = true);
+    holdT = setTimeout(ready, hold);
   }
   function open() {
     try { getSelection().removeAllRanges(); } catch (e) {}
@@ -1061,7 +1068,7 @@ const Frenzy = (() => {
   function finishPop() {
     const total = F.score, best = record('fmb', 'fm', total);
     G.popFrenzyBest = Math.max(G.popFrenzyBest||0,total); save();
-    card(best ? 'New best Frenzy' : 'Frenzy over', `You popped ${F.fish} fish in ${F.taps} ${F.taps === 1 ? 'pop' : 'pops'}. Your biggest group was ${F.big}. You scored ${total}.`, 'Pop again');
+    card(best ? 'New best Frenzy' : 'Frenzy over', `You popped ${F.fish} fish in ${F.taps} ${F.taps === 1 ? 'pop' : 'pops'}. Your biggest group was ${F.big}. You scored ${total}.`, 'Pop again', HOLD);
     Sound.fanfare(); F.dying = []; F.bits = []; F.pops = []; idle = F; F = null; renderSide();
   }
   function drawPop(S, now) {
@@ -1194,7 +1201,7 @@ const Frenzy = (() => {
     const best = record('fzb', 'fz', total);
     G.frenzyBest = Math.max(G.frenzyBest||0,total); save();
     const first = home === 16 ? 'Every fish made it home' : home === 0 ? 'The barracuda got the whole shoal' : `${home} of 16 fish made it home`;
-    card(best ? 'New best Frenzy' : 'Frenzy over', `${first}. ${F.eaten} bites and ${F.li} of ${G.pz.star.length} star letters. You scored ${total}${home ? `, including ${bonus} for the fish still swimming` : ''}.`, 'Swim again');
+    card(best ? 'New best Frenzy' : 'Frenzy over', `${first}. ${F.eaten} bites and ${F.li} of ${G.pz.star.length} star letters. You scored ${total}${home ? `, including ${bonus} for the fish still swimming` : ''}.`, 'Swim again', HOLD);
     Sound.fanfare(); F = null; renderSide();
   }
   function draw(now) {

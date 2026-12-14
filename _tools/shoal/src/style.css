@@ -119,3 +119,5 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (max-width:440px){.dateline .wd{display:none}}
 @media (max-width:370px){.mark{font-size:2rem}.trail span{width:29px;font-size:1.1rem}}
 @media (prefers-reduced-motion:reduce){.btn.frenzy,.msg.bad,.chips li.fresh{animation:none}}
+#fz-card button{transition:opacity .35s ease-out,transform .35s cubic-bezier(.3,1.6,.5,1)}
+#fz-card.hold button{opacity:.3;transform:scale(.94);pointer-events:none}
