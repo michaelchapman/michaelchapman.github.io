@@ -24,6 +24,18 @@ spells out the board's letters and paths, or its fish, for screen readers, and `
 The help sheet keeps only the basics. The other rules (stems, paths washing away, letters sinking, popping fish) are
 explained once each, the first time they happen (`TIPS` and `teach()` in `game.js`, remembered in `saved.tips`).
 
+## Graphics and seasons
+
+Each fish pose is painted once into a sprite (`fishSprite` in `game.js`: fin rays, scales, shading, a soft shadow) and
+reused, so the fish cost one image draw each frame. `seaLight` adds the moving caustics and light shafts (painted at a
+third of the size and stretched) and the drifting bubbles. Keep an eye on frame time if you add to either.
+
+On certain days (London time) the fish dress up, unexplained (`SEASONS` and `seasonOn` in `game.js`, hats in `HATS`):
+Santa hats and snow from 1 to 26 December, top hats and confetti on 31 December and 1 January, blushes and hearts on
+14 February, glasses and moustaches on 1 April, bunny ears from Good Friday to Easter Monday, sunglasses on 21 June,
+pirate hats on 19 September, witch hats from 29 to 31 October, and party hats with sparks on 5 November (No. 1, and
+Bonfire Night). Add `?season=xmas` (or any other id, or `none`) to the address to preview one.
+
 ## Change the game
 
 From `build/`, after `npm install` in this folder:
